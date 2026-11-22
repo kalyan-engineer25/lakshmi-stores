@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: lakshmi-store
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python run.py"
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: HOST
+        value: 0.0.0.0
+      - key: STORE_NAME
+        value: LAKSHMI STORE
+      - key: ADMIN_EMAIL
+        value: admin@lakshmistore.in
+      - key: ADMIN_PASSWORD
+        value: LakshmiAdmin@2026

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ta-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAKSHMI STORE | Everything Your Home Needs | லட்சுமி ஸ்டோர்</title>
+  <meta name="description" content="LAKSHMI STORE - Premium Tamil Nadu Departmental Store & Supermarket. Authentic South Indian groceries, cold-pressed oils, aged ponni rice, spices, pooja items and festival specials.">
+  <link rel="stylesheet" href="/css/kolam.css">
+  <link rel="stylesheet" href="/css/category-themes.css">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <span class="top-bar-badge">TAMIL NADU SUPERMARKET</span>
+      <span class="tamil-text">வணக்கம்! உங்கள் இல்லத்திற்கு தேவையான அனைத்தும் ஒரே இடத்தில்</span>
+    </div>
+    <div class="top-bar-right">
+      <a href="tel:+914428141008" class="top-bar-link">
+        <span>📞 Helpline:</span>
+        <strong class="store-phone-val">+91 44 2814 1008</strong>
+      </a>
+      <span style="opacity:0.4;">|</span>
+      <a href="https://wa.me/919840155667" target="_blank" class="top-bar-link" style="color:#A8E490;">
+        <span>💬 WhatsApp Orders</span>
+      </a>
+      <span style="opacity:0.4;">|</span>
+      <a href="/admin" class="top-bar-link" style="color:var(--gold);">
+        <span>👑 Admin Portal</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="kolam-border-top"></div>
+
+  <!-- Main Sticky Header -->
+  <header class="main-header">
+    <div class="header-inner">
+      <!-- Logo -->
+      <a href="javascript:void(0)" onclick="window.app.navigateTo('home')" class="brand-logo-container">
+        <div class="brand-emblem">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-title-en">LAKSHMI <span>STORE</span></div>
+          <div class="brand-title-ta">லட்சுமி ஸ்டோர்</div>
+          <div class="brand-tagline-sub">Everything Your Home Needs</div>
+        </div>
+      </a>
+
+      <!-- Location / PIN code selector -->
+      <button class="pincode-badge-btn" onclick="window.app.openPincodeModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        <span>Deliver to: <strong class="pincode-bold" id="current-pincode-display">600004</strong> (TN)</span>
+      </button>
+
+      <!-- Live Search Bar -->
+      <div class="header-search">
+        <div class="search-box">
+          <input type="text" id="main-search-input" placeholder="Search rice, dal, oils, murukku, milton, cricket bat..." autocomplete="off">
+          <button class="search-btn" title="Search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </button>
+        </div>
+        <div class="search-suggestions-dropdown" id="search-suggestions-box"></div>
+      </div>
+
+      <!-- User Actions -->
+      <div class="header-actions">
+        <!-- Auth / Profile -->
+        <button class="action-btn" id="header-auth-btn" onclick="window.app.openAuthModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Login / Sign Up</span>
+        </button>
+
+        <!-- Wishlist -->
+        <button class="action-btn" onclick="window.app.navigateTo('my-account')" title="Wishlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        </button>
+
+        <!-- Shopping Cart -->
+        <button class="action-btn cart-btn-primary" onclick="window.app.openCart()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          <span>Cart</span>
+          <span class="action-badge cart-badge-count" style="display:none;">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav class="main-nav">
+    <div class="nav-inner">
+      <ul class="nav-links">
+        <li class="nav-item active"><a href="javascript:void(0)" onclick="window.app.navigateTo('home')">Home</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateTo('all-categories')">All Categories (A-Z)</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateToCategory('pulses-and-dals')">Pulses & Dals</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateToCategory('oils-and-ghee')">Oils & Ghee</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateToCategory('spices-and-masala')">Spices & Masala</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateToCategory('rice-and-grains')">Rice & Millets</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateToCategory('snacks-and-bakery')">Snacks & Murukku</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateToCategory('personal-care-and-beauty')">Personal Care</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateToCategory('cleaning-and-household-care')">Cleaning</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateToCategory('sports-and-fitness')">Sports & Fitness</a></li>
+        <li class="nav-item festival-nav-item"><a href="javascript:void(0)" onclick="window.app.navigateTo('festivals')">✨ Festival Specials</a></li>
+        <li class="nav-item"><a href="javascript:void(0)" onclick="window.app.navigateTo('my-account')">My Orders</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 1. HERO SLIDER SECTION -->
+  <section class="hero-slider-section" id="hero-slider-section">
+    <!-- Slide 1: Traditional Tamil Nadu Staples -->
+    <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=1600&q=80');">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-text-box">
+          <div class="hero-tag">🌾 AUTHENTIC SOUTH INDIAN STORE</div>
+          <h1 class="hero-title">Aged Thanjavur Ponni Rice & Farm Fresh Dals</h1>
+          <div class="hero-title-tamil">தஞ்சை பொன்னி அரிசி மற்றும் முதல் தர பருப்புகள்</div>
+          <p class="hero-description">Experience the aroma of traditionally curated grains, stone-ground flours, and unpolished pulses delivered direct to your home.</p>
+          <div class="hero-btn-group">
+            <button class="btn-primary" onclick="window.app.navigateToCategory('rice-and-grains')">Shop Rice & Grains →</button>
+            <button class="btn-secondary" onclick="window.app.navigateToCategory('pulses-and-dals')">Explore Dals</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Chekku Oils & Pure Ghee -->
+    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=1600&q=80');">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-text-box">
+          <div class="hero-tag" style="background:var(--terracotta);">🏺 WOOD-PRESSED / CHEKKU PURITY</div>
+          <h1 class="hero-title">Pure Cold-Pressed Gingelly Oil & Aromatic Cow Ghee</h1>
+          <div class="hero-title-tamil">பாரம்பரிய மரச்செக்கு நல்லெண்ணெய் மற்றும் மணமணக்கும் நெய்</div>
+          <p class="hero-description">Idhayam Sesame Oil, pure VVD Coconut Oil, and golden GRB cow ghee for authentic Tamil Nadu recipes and festive cooking.</p>
+          <div class="hero-btn-group">
+            <button class="btn-primary" onclick="window.app.navigateToCategory('oils-and-ghee')">Shop Oils & Ghee →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Festival Harvest Special -->
+    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1600&q=80');">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-text-box">
+          <div class="hero-tag" style="background:#B68A42;">✨ FESTIVAL COLLECTIONS</div>
+          <h1 class="hero-title">Celebrate Tamil Festivals with Lakshmi Store</h1>
+          <div class="hero-title-tamil">பொங்கல், புத்தாண்டு & தீபாவளி பண்டிகை சிறப்பு தொகுப்பு</div>
+          <p class="hero-description">Curated Pooja kits, Sugarcane, Raw Rice, Vellam (Jaggery), Brass Vilakku lamps, and Grand Sweets Murukku bundles.</p>
+          <div class="hero-btn-group">
+            <button class="btn-primary" onclick="window.app.navigateTo('festivals')">Explore Festival Specials →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slider Arrows & Dots -->
+    <button class="slider-arrow slider-prev" onclick="window.app.prevSlide()" title="Previous slide">❮</button>
+    <button class="slider-arrow slider-next" onclick="window.app.nextSlide()" title="Next slide">❯</button>
+    <div class="slider-dots"></div>
+  </section>
+
+  <!-- Trust Badges Strip -->
+  <section class="trust-badges-bar">
+    <div class="trust-badges-inner">
+      <div class="trust-badge-item">
+        <div class="trust-badge-icon">🌿</div>
+        <div>
+          <div class="trust-badge-title">100% Genuine Quality</div>
+          <div class="trust-badge-subtitle">Pure South Indian farm staples</div>
+        </div>
+      </div>
+
+      <div class="trust-badge-item">
+        <div class="trust-badge-icon">🚚</div>
+        <div>
+          <div class="trust-badge-title">Tamil Nadu Fast Delivery</div>
+          <div class="trust-badge-subtitle">Delivered safely to your doorstep</div>
+        </div>
+      </div>
+
+      <div class="trust-badge-item">
+        <div class="trust-badge-icon">📱</div>
+        <div>
+          <div class="trust-badge-title">WhatsApp Order Receipts</div>
+          <div class="trust-badge-subtitle">Real-time status notifications</div>
+        </div>
+      </div>
+
+      <div class="trust-badge-item">
+        <div class="trust-badge-icon">💵</div>
+        <div>
+          <div class="trust-badge-title">Cash & UPI on Delivery</div>
+          <div class="trust-badge-subtitle">Easy, transparent payments</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN DYNAMIC CONTENT CONTAINER -->
+  <main id="app-main-content">
+    <!-- Populated dynamically via window.app.renderHomePage() -->
+  </main>
+
+  <!-- Master Footer -->
+  <footer class="main-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand-title">LAKSHMI <span>STORE</span></div>
+        <div class="footer-tamil">லட்சுமி ஸ்டோர் – உங்கள் குடும்ப அங்காடி</div>
+        <p class="footer-desc">
+          Your trusted family shopping destination in Tamil Nadu. We bring the finest grains, unadulterated cold-pressed oils, authentic spices, and household essentials right to your door.
+        </p>
+        <div style="font-size:0.875rem; color:var(--cream); line-height:1.6;">
+          📍 <strong>Store Address:</strong> No. 42, South Mada Street, Mylapore, Chennai - 600004<br>
+          📞 <strong>Helpline:</strong> +91 44 2814 1008<br>
+          💬 <strong>WhatsApp:</strong> +91 98401 55667
+        </div>
+      </div>
+
+      <div class="footer-column">
+        <h4>Departmental Categories</h4>
+        <ul class="footer-links-list">
+          <li><a href="javascript:void(0)" onclick="window.app.navigateToCategory('pulses-and-dals')">Pulses & Dals</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateToCategory('oils-and-ghee')">Oils & Cow Ghee</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateToCategory('spices-and-masala')">Spices & Masala</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateToCategory('rice-and-grains')">Rice & Millets</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateToCategory('snacks-and-bakery')">Traditional Murukku</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateToCategory('sports-and-fitness')">Sports & Fitness</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>Festival Collections</h4>
+        <ul class="footer-links-list">
+          <li><a href="javascript:void(0)" onclick="window.app.navigateTo('festivals')">Pongal Celebration Kit</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateTo('festivals')">Tamil New Year (Puthandu)</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateTo('festivals')">Deepavali Sweets & Murukku</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateTo('festivals')">Ayudha Pooja Samagri</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateTo('festivals')">Navaratri Pooja Items</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>Customer Care</h4>
+        <ul class="footer-links-list">
+          <li><a href="javascript:void(0)" onclick="window.app.navigateTo('my-account')">Track My Order</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.openPincodeModal()">Serviceable PIN Codes</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateTo('my-account')">Customer Profile</a></li>
+          <li><a href="javascript:void(0)" onclick="window.app.navigateTo('home')">Offers & Coupons</a></li>
+          <li><a href="/admin">Store Admin Login</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      © 2026 LAKSHMI STORE. All Rights Reserved. Crafted with Tamil Nadu Heritage & Modern E-Commerce Architecture.
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       MODALS & SLIDE-IN DRAWERS
+       ========================================================================== -->
+
+  <!-- Slide-in Shopping Cart Drawer -->
+  <div class="cart-drawer-overlay" id="cart-drawer-overlay" onclick="window.app.closeCart()"></div>
+  <aside class="cart-drawer" id="cart-drawer">
+    <div class="cart-drawer-header">
+      <div class="cart-drawer-title">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <span>Shopping Basket</span>
+      </div>
+      <button class="modal-close-btn" style="position:static;" onclick="window.app.closeCart()">✕</button>
+    </div>
+
+    <!-- Free Delivery Meter -->
+    <div class="free-shipping-progress">
+      <div class="free-ship-text" id="free-ship-text">Add ₹140 more for FREE Delivery!</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="free-ship-progress-fill" style="width: 70%;"></div>
+      </div>
+    </div>
+
+    <!-- Cart items container -->
+    <div class="cart-items-scroll" id="cart-items-container"></div>
+
+    <!-- Footer with bill and checkout -->
+    <div class="cart-drawer-footer">
+      <div class="coupon-apply-row">
+        <input type="text" id="coupon-code-input" placeholder="Coupon Code (e.g. VANAKKAM10)">
+        <button onclick="window.app.applyCouponCode()">Apply</button>
+      </div>
+
+      <div class="bill-row">
+        <span>Subtotal</span>
+        <span id="cart-subtotal-val">₹0</span>
+      </div>
+      <div class="bill-row" style="color:#2E7D32;">
+        <span>Discounts</span>
+        <span id="cart-discount-val">-₹0</span>
+      </div>
+      <div class="bill-row">
+        <span>Delivery Fee</span>
+        <span id="cart-delivery-val">₹40</span>
+      </div>
+      <div class="bill-total-row">
+        <span>Estimated Total</span>
+        <span id="cart-grand-total-val">₹0</span>
+      </div>
+
+      <button class="btn-checkout-proceed" onclick="window.app.closeCart(); window.app.navigateTo('checkout')">
+        Proceed to Checkout →
+      </button>
+    </div>
+  </aside>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-backdrop" id="product-detail-modal">
+    <div class="modal-container">
+      <button class="modal-close-btn" onclick="window.app.closeProductModal()">✕</button>
+      <div id="product-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- PIN Code Selection Modal -->
+  <div class="modal-backdrop" id="pincode-modal">
+    <div class="modal-container" style="max-width:440px; padding:28px;">
+      <button class="modal-close-btn" onclick="window.app.closePincodeModal()">✕</button>
+      <h3 style="font-size:1.3rem; font-weight:800; color:var(--primary); margin-bottom:8px;">Select Delivery Location</h3>
+      <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:18px;">
+        Enter your 6-digit Tamil Nadu PIN code to check instant delivery availability and delivery slots.
+      </p>
+
+      <div class="form-group">
+        <label>Enter PIN Code</label>
+        <input type="text" id="modal-set-pincode-input" maxlength="6" placeholder="e.g. 600004 or 625020" style="font-size:1.1rem; font-weight:700; letter-spacing:0.08em;">
+      </div>
+
+      <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="window.app.setPincode(document.getElementById('modal-set-pincode-input').value.trim())">
+        Confirm Delivery PIN Code
+      </button>
+    </div>
+  </div>
+
+  <!-- Customer Auth Modal (Login / Register) -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-container" style="max-width:460px; padding:32px;">
+      <button class="modal-close-btn" onclick="window.app.closeAuthModal()">✕</button>
+      
+      <div style="display:flex; border-bottom:2px solid var(--border-light); margin-bottom:24px;">
+        <button class="tab-btn active auth-tab-btn" id="auth-tab-btn-login" style="flex:1; text-align:center; font-size:1.05rem;" onclick="window.app.switchAuthTab('login')">
+          Sign In
+        </button>
+        <button class="tab-btn auth-tab-btn" id="auth-tab-btn-register" style="flex:1; text-align:center; font-size:1.05rem;" onclick="window.app.switchAuthTab('register')">
+          Create Account
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="auth-form-login" onsubmit="window.app.submitLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="login-email" placeholder="e.g. sundaram@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:14px;">Sign In to Account</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="auth-form-register" style="display:none;" onsubmit="window.app.submitRegister(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. S. Meenakshi Sundaram" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="reg-email" placeholder="e.g. meenakshi@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Mobile Number (For WhatsApp Updates)</label>
+          <input type="tel" id="reg-mobile" placeholder="e.g. 9840123456" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:14px;">Register Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav">
+    <button class="mobile-nav-btn active" onclick="window.app.navigateTo('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="window.app.navigateTo('all-categories')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <span>Categories</span>
+    </button>
+    <button class="mobile-nav-btn" style="color:#B68A42;" onclick="window.app.navigateTo('festivals')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      <span>Festivals</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="window.app.openCart()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      <span class="action-badge cart-badge-count" style="top:2px; right:14px; width:16px; height:16px; font-size:0.65rem; display:none;">0</span>
+      <span>Cart</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="window.app.navigateTo('my-account')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Account</span>
+    </button>
+  </nav>
+
+  <!-- Application Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
