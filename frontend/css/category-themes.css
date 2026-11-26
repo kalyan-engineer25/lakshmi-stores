@@ -1,0 +1,126 @@
+/* ==========================================================================
+   LAKSHMI STORE - CATEGORY THEME ADAPTATIONS
+   Visual identity customized per product category while preserving brand unity
+   ========================================================================== */
+
+/* 1. Grocery Theme (Pulses, Rice, Grains, Flour) */
+.theme-grocery {
+  --theme-bg: #F9F7F1;
+  --theme-primary: #145A38;
+  --theme-accent: #B68A42;
+  --theme-pill-bg: #EAE3D2;
+  --theme-pill-text: #145A38;
+  --theme-card-border: #E8E0D0;
+}
+.theme-grocery .category-hero {
+  background: linear-gradient(135deg, #145A38 0%, #1D7A4D 70%, #2E7D32 100%);
+  color: #FFFFFF;
+}
+
+/* 2. Oils and Ghee Theme */
+.theme-oils {
+  --theme-bg: #FFFDF7;
+  --theme-primary: #B68A42;
+  --theme-accent: #D4AF37;
+  --theme-pill-bg: #FFF3CD;
+  --theme-pill-text: #856404;
+  --theme-card-border: #F7E7B4;
+}
+.theme-oils .category-hero {
+  background: linear-gradient(135deg, #8A641B 0%, #B68A42 50%, #D4AF37 100%);
+  color: #FFFFFF;
+}
+
+/* 3. Snacks & Bakery Theme */
+.theme-snacks {
+  --theme-bg: #FFFBF5;
+  --theme-primary: #E67E22;
+  --theme-accent: #F39C12;
+  --theme-pill-bg: #FDEBD0;
+  --theme-pill-text: #A04000;
+  --theme-card-border: #F8D7B0;
+}
+.theme-snacks .category-hero {
+  background: linear-gradient(135deg, #D35400 0%, #E67E22 60%, #F39C12 100%);
+  color: #FFFFFF;
+}
+
+/* 4. Personal Care & Beauty Theme */
+.theme-personal {
+  --theme-bg: #FAF8FC;
+  --theme-primary: #8E44AD;
+  --theme-accent: #BB8FCE;
+  --theme-pill-bg: #F4ECF7;
+  --theme-pill-text: #5B2C6F;
+  --theme-card-border: #E8DAEF;
+}
+.theme-personal .category-hero {
+  background: linear-gradient(135deg, #512E5F 0%, #7D3C98 60%, #8E44AD 100%);
+  color: #FFFFFF;
+}
+
+/* 5. Cleaning & Household Care Theme */
+.theme-cleaning {
+  --theme-bg: #F4FBFD;
+  --theme-primary: #0288D1;
+  --theme-accent: #00BCD4;
+  --theme-pill-bg: #E1F5FE;
+  --theme-pill-text: #01579B;
+  --theme-card-border: #B3E5FC;
+}
+.theme-cleaning .category-hero {
+  background: linear-gradient(135deg, #01579B 0%, #0288D1 60%, #00BCD4 100%);
+  color: #FFFFFF;
+}
+
+/* 6. Sports and Fitness Theme */
+.theme-sports {
+  --theme-bg: #F7FBF8;
+  --theme-primary: #145A38;
+  --theme-accent: #E65100;
+  --theme-pill-bg: #E8F5E9;
+  --theme-pill-text: #1B5E20;
+  --theme-card-border: #C8E6C9;
+}
+.theme-sports .category-hero {
+  background: linear-gradient(135deg, #0B3B24 0%, #145A38 60%, #E65100 100%);
+  color: #FFFFFF;
+}
+
+/* 7. Household and Kitchenware Theme */
+.theme-household {
+  --theme-bg: #FBF9F6;
+  --theme-primary: #795548;
+  --theme-accent: #A1887F;
+  --theme-pill-bg: #EFEBE9;
+  --theme-pill-text: #4E342E;
+  --theme-card-border: #D7CCC8;
+}
+.theme-household .category-hero {
+  background: linear-gradient(135deg, #3E2723 0%, #5D4037 60%, #795548 100%);
+  color: #FFFFFF;
+}
+
+/* 8. Festival Specials Theme (Maroon, Gold, Orange, Kolam) */
+.theme-festivals {
+  --theme-bg: #FDF6F0;
+  --theme-primary: #800020; /* Deep Tamil Maroon */
+  --theme-accent: #B68A42; /* Antique Gold */
+  --theme-pill-bg: #FADBD8;
+  --theme-pill-text: #78281F;
+  --theme-card-border: #F5B7B1;
+}
+.theme-festivals .category-hero {
+  background: linear-gradient(135deg, #581845 0%, #800020 50%, #B68A42 100%);
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+.theme-festivals .category-hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: radial-gradient(#FFD700 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.15;
+}

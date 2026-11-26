@@ -1,0 +1,80 @@
+/* ==========================================================================
+   LAKSHMI STORE - TAMIL NADU CULTURAL & KOLAM DESIGN ELEMENTS
+   Subtle, authentic, non-intrusive Tamil heritage aesthetics
+   ========================================================================== */
+
+:root {
+  --color-forest: #145A38;
+  --color-forest-dark: #0D3E26;
+  --color-forest-light: #1D7A4D;
+  --color-cream: #F4E8CC;
+  --color-cream-light: #FBF6EC;
+  --color-gold: #B68A42;
+  --color-gold-light: #D4AF37;
+  --color-terracotta: #9A422C;
+  --color-white: #FFFFFF;
+  --color-gray-50: #F9FAFB;
+  --color-gray-100: #F3F4F6;
+  --color-gray-200: #E5E7EB;
+  --color-gray-600: #4B5563;
+  --color-gray-800: #1F2937;
+  --color-gray-900: #111827;
+}
+
+/* Subtle Kolam Border Pattern (Pure SVG vector) */
+.kolam-border-top {
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='12' viewBox='0 0 40 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L24 6L20 12L16 6L20 0Z' fill='%23B68A42' fill-opacity='0.4'/%3E%3Ccircle cx='20' cy='6' r='1.5' fill='%23145A38'/%3E%3Ccircle cx='0' cy='6' r='1.5' fill='%23B68A42' fill-opacity='0.4'/%3E%3Ccircle cx='40' cy='6' r='1.5' fill='%23B68A42' fill-opacity='0.4'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  height: 8px;
+}
+
+/* Kolam Watermark Background for Hero / Sections */
+.kolam-bg-subtle {
+  background-color: var(--color-cream-light);
+  background-image: radial-gradient(#B68A42 0.75px, transparent 0.75px), radial-gradient(#145A38 0.75px, #FBF6EC 0.75px);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+}
+
+/* Traditional Brass Lamp (Kuthuvilakku) Glow Accent */
+.vilakku-glow {
+  box-shadow: 0 0 15px rgba(182, 138, 66, 0.25);
+}
+
+/* Banana Leaf Accent Ribbon */
+.banana-leaf-badge {
+  background: linear-gradient(135deg, #145A38 0%, #1D7A4D 100%);
+  color: #FFFFFF;
+  border-bottom-right-radius: 12px;
+  border-top-left-radius: 8px;
+  box-shadow: 0 2px 6px rgba(20, 90, 56, 0.2);
+}
+
+/* Gold Foil Texture Header */
+.gold-gradient-text {
+  background: linear-gradient(135deg, #B68A42 0%, #E5C158 50%, #B68A42 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Tamil Heading Font Accent */
+.tamil-text {
+  font-family: 'Mukta Malar', 'Noto Sans Tamil', -apple-system, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Traditional Rangoli / Kolam Corner Motif */
+.kolam-corner {
+  position: relative;
+}
+.kolam-corner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 60px;
+  height: 60px;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 0C60 33.137 33.137 60 0 60V55C30.3757 55 55 30.3757 55 0H60Z' fill='%23B68A42' fill-opacity='0.2'/%3E%3Ccircle cx='48' cy='12' r='3' fill='%23145A38' fill-opacity='0.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  pointer-events: none;
+}

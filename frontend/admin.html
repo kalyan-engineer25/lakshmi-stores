@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAKSHMI STORE | Admin Control Portal</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* Admin specific layout enhancements */
+    body { background-color: #F3F4F6; }
+    .admin-layout { display: flex; min-height: 100vh; }
+    .admin-sidebar {
+      width: 260px;
+      background: #0B2C1B;
+      color: #F4E8CC;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid rgba(182, 138, 66, 0.3);
+    }
+    .admin-sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .admin-nav {
+      list-style: none;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .admin-nav-item {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: rgba(244, 232, 204, 0.85);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+    .admin-nav-item:hover, .admin-nav-item.active {
+      background: #145A38;
+      color: #FFFFFF;
+      border-left: 3px solid #B68A42;
+    }
+    .admin-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .admin-top-header {
+      background: #FFFFFF;
+      padding: 16px 28px;
+      border-bottom: 1px solid #E5E7EB;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-body { padding: 28px; flex: 1; overflow-y: auto; }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border-left: 4px solid #145A38;
+    }
+    .kpi-label { font-size: 0.75rem; font-weight: 800; color: #6B7280; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .kpi-value { font-size: 2rem; font-weight: 800; line-height: 1.1; margin-bottom: 6px; }
+    .kpi-sub { font-size: 0.775rem; color: #9CA3AF; }
+
+    /* Tables */
+    .admin-table-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .admin-data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .admin-data-table th {
+      background: #F9FAFB;
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 700;
+      color: #4B5563;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .admin-data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #F3F4F6;
+      vertical-align: middle;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .status-new { background: #FEF3C7; color: #92400E; }
+    .status-accepted { background: #E0E7FF; color: #3730A3; }
+    .status-packed { background: #E0F2FE; color: #0369A1; }
+    .status-out-for-delivery { background: #FDE68A; color: #B45309; }
+    .status-delivered { background: #DCFCE7; color: #166534; }
+    .status-cancelled { background: #FEE2E2; color: #991B1B; }
+    .pay-pill { background: #F3F4F6; color: #374151; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 0.75rem; }
+    .filter-pill {
+      background: #F3F4F6;
+      border: 1px solid #E5E7EB;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: #4B5563;
+    }
+    .filter-pill.active {
+      background: #145A38;
+      color: #FFFFFF;
+      border-color: #145A38;
+    }
+    .action-table-btn {
+      background: #F3F4F6;
+      border: 1px solid #D1D5DB;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #374151;
+    }
+    .action-table-btn:hover { background: #E5E7EB; }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="admin-login-screen" style="display:none; min-height:100vh; align-items:center; justify-content:center; background:linear-gradient(135deg, #0B2C1B 0%, #145A38 100%); padding:20px;">
+    <div style="background:#FFFFFF; border-radius:18px; max-width:440px; width:100%; padding:36px 30px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+      <div style="text-align:center; margin-bottom:24px;">
+        <div style="width:54px; height:54px; background:#145A38; border:2px solid #B68A42; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; color:#B68A42; font-size:1.8rem; margin-bottom:12px;">
+          👑
+        </div>
+        <h2 style="font-size:1.6rem; font-weight:800; color:#145A38;">LAKSHMI STORE</h2>
+        <div style="font-size:0.85rem; font-weight:700; color:#9A422C;">Store Administration Portal</div>
+      </div>
+
+      <div id="admin-login-error" style="display:none; background:#FEE2E2; color:#991B1B; padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:16px;"></div>
+
+      <form onsubmit="window.admin.handleLogin(event)">
+        <div class="form-group">
+          <label>Administrator Email</label>
+          <input type="email" id="admin-login-email" value="admin@lakshmistore.in" required>
+        </div>
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label style="margin-bottom:0;">Password</label>
+            <a href="javascript:void(0)" onclick="window.admin.openForgotPasswordModal()" style="font-size:0.775rem; color:#145A38; font-weight:700; text-decoration:none;">Forgot password?</a>
+          </div>
+          <input type="password" id="admin-login-pass" value="LakshmiAdmin@2026" required style="margin-top:6px;">
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:10px; background:#145A38;">
+          Authenticate as Admin
+        </button>
+      </form>
+
+      <div style="margin-top:16px; text-align:center;">
+        <button type="button" onclick="window.admin.openResetPasswordModal()" style="background:none; border:none; color:#145A38; font-size:0.82rem; font-weight:700; cursor:pointer; text-decoration:underline;">
+          🔑 Change Password (Direct Reset)
+        </button>
+      </div>
+
+      <div style="margin-top:20px; padding-top:16px; border-top:1px solid #E5E7EB; text-align:center; font-size:0.775rem; color:#6B7280;">
+        Default Admin: <strong>admin@lakshmistore.in</strong><br>
+        Role Protected • Supabase Auth & PostgreSQL
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Email Modal -->
+  <div class="modal-backdrop" id="forgot-password-modal">
+    <div class="modal-container" style="max-width:440px; padding:28px;">
+      <button class="modal-close-btn" onclick="window.admin.closeForgotPasswordModal()">✕</button>
+      <h3 style="font-size:1.3rem; font-weight:800; color:#145A38; margin-bottom:8px;">Reset Admin Password</h3>
+      <p style="font-size:0.85rem; color:#6B7280; margin-bottom:18px;">Enter your registered admin email address. We'll send you a secure password reset link via Supabase Auth.</p>
+      
+      <form onsubmit="window.admin.handleForgotPasswordSubmit(event)">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="forgot-email-input" value="admin@lakshmistore.in" required>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" class="btn-secondary" onclick="window.admin.closeForgotPasswordModal()">Cancel</button>
+          <button type="submit" class="btn-primary" style="background:#145A38;">Send Reset Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Direct Reset / Change Password Modal -->
+  <div class="modal-backdrop" id="direct-reset-password-modal">
+    <div class="modal-container" style="max-width:480px; padding:28px;">
+      <button class="modal-close-btn" onclick="window.admin.closeResetPasswordModal()">✕</button>
+      <h3 style="font-size:1.3rem; font-weight:800; color:#145A38; margin-bottom:8px;">Change Admin Password</h3>
+      <p style="font-size:0.85rem; color:#6B7280; margin-bottom:18px;">Verify current password and set a new password (min 8 characters).</p>
+      
+      <form onsubmit="window.admin.handleDirectResetSubmit(event)">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="direct-reset-email" value="admin@lakshmistore.in" required>
+        </div>
+        <div class="form-group">
+          <label>Current Password *</label>
+          <input type="password" id="direct-reset-current-pass" placeholder="Enter current password" required>
+        </div>
+        <div class="form-group">
+          <label>New Password (min 8 characters) *</label>
+          <input type="password" id="direct-reset-new-pass" placeholder="Enter new strong password" required minlength="8">
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password *</label>
+          <input type="password" id="direct-reset-confirm-pass" placeholder="Re-enter new password" required minlength="8">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" class="btn-secondary" onclick="window.admin.closeResetPasswordModal()">Cancel</button>
+          <button type="submit" class="btn-primary" style="background:#145A38;">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD SCREEN -->
+  <div id="admin-dashboard-screen" class="admin-layout" style="display:none;">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <div style="font-size:1.25rem; font-weight:800; color:#FFFFFF;">
+          LAKSHMI <span style="color:#B68A42;">STORE</span>
+        </div>
+        <div style="font-size:0.75rem; color:#B68A42; font-weight:700;">STORE OWNER DASHBOARD</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li class="admin-nav-item active" data-section="overview" onclick="window.admin.switchSection('overview')">
+          <span>📊</span> Overview & KPIs
+        </li>
+        <li class="admin-nav-item" data-section="orders" onclick="window.admin.switchSection('orders')">
+          <span>🛒</span> Orders & Invoices
+        </li>
+        <li class="admin-nav-item" data-section="products" onclick="window.admin.switchSection('products')">
+          <span>📦</span> Product Catalog
+        </li>
+        <li class="admin-nav-item" data-section="inventory" onclick="window.admin.switchSection('inventory')">
+          <span>⚠️</span> Inventory & Stock
+        </li>
+        <li class="admin-nav-item" data-section="notifications" onclick="window.admin.switchSection('notifications')">
+          <span>💬</span> WhatsApp Cloud Logs
+        </li>
+        <li class="admin-nav-item" data-section="security" onclick="window.admin.switchSection('security')">
+          <span>🔐</span> Admin ID & Password
+        </li>
+        <li class="admin-nav-item" data-section="settings" onclick="window.admin.switchSection('settings')">
+          <span>⚙️</span> Store Settings
+        </li>
+      </ul>
+
+      <div style="padding:16px; border-top:1px solid rgba(255,255,255,0.1);">
+        <a href="/" target="_blank" style="display:flex; align-items:center; gap:8px; font-size:0.85rem; color:#F4E8CC; text-decoration:none; margin-bottom:12px;">
+          <span>🛍️</span> Visit Customer Storefront
+        </a>
+        <button onclick="window.admin.handleLogout()" style="width:100%; background:rgba(255,255,255,0.1); color:#FFF; padding:8px; border-radius:6px; font-size:0.8rem; font-weight:700;">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-top-header">
+        <div>
+          <h2 id="admin-section-heading" style="font-size:1.4rem; font-weight:800; color:#145A38;">Store Overview & Key Metrics</h2>
+          <div style="font-size:0.8rem; color:#6B7280;">Real-time management for Lakshmi Store, Tamil Nadu</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <span style="background:#E8F5E9; color:#2E7D32; padding:4px 12px; border-radius:9999px; font-weight:700; font-size:0.8rem;">
+            ● WhatsApp API Connected
+          </span>
+          <div style="font-weight:700; font-size:0.9rem; color:#1F2937;">Admin: Lakshmi Owner</div>
+        </div>
+      </header>
+
+      <div class="admin-body" id="admin-content-pane">
+        <!-- Dynamically rendered based on active section -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Order Detail & Status Modal -->
+  <div class="modal-backdrop" id="admin-order-modal">
+    <div class="modal-container" style="max-width:850px;">
+      <button class="modal-close-btn" onclick="window.admin.closeOrderModal()">✕</button>
+      <div id="admin-order-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Product Add / Edit Modal -->
+  <div class="modal-backdrop" id="admin-product-modal">
+    <div class="modal-container" style="max-width:750px;">
+      <button class="modal-close-btn" onclick="window.admin.closeProductModal()">✕</button>
+      <div id="admin-product-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

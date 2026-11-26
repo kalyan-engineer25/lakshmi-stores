@@ -1,0 +1,2 @@
+# Lakshmi Store - Production dependencies
+# Standard Python 3.10+ includes sqlite3, http.server, urllib, hashlib
