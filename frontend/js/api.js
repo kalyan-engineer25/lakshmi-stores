@@ -84,12 +84,86 @@ class LakshmiAPI {
     return this._request(`/categories/${slug}`);
   }
 
-  getProducts(params = {}) {
+  async getProducts(params = {}) {
+    await this.initSupabase();
+    if (this.supabase) {
+      try {
+        let query = this.supabase.from('products').select(`
+          id, category_id, name, tamil_name, brand, description, specifications, ingredients, manufacturing_info, expiry_info, is_featured, is_daily_essential, is_bestseller, created_at,
+          product_variants (id, product_id, sku, weight_volume, mrp, price, discount_percent, is_default),
+          product_images (id, product_id, image_url, is_primary)
+        `);
+        if (params.category_id) {
+          query = query.eq('category_id', params.category_id);
+        }
+        if (params.featured) {
+          query = query.eq('is_featured', true);
+        }
+        if (params.daily_essential) {
+          query = query.eq('is_daily_essential', true);
+        }
+        if (params.bestseller) {
+          query = query.eq('is_bestseller', true);
+        }
+        const { data, error } = await query;
+        if (!error && data && data.length > 0) {
+          return data.map(p => {
+            const variants = (p.product_variants || []).sort((a, b) => (b.is_default ? 1 : 0) - (a.is_default ? 1 : 0));
+            const primaryVar = variants[0] || {};
+            const images = p.product_images || [];
+            const primaryImg = images.find(img => img.is_primary) || images[0] || {};
+            return {
+              ...p,
+              image_url: primaryImg.image_url || p.image_url || '',
+              price: primaryVar.price || 0,
+              mrp: primaryVar.mrp || primaryVar.price || 0,
+              discount_percent: primaryVar.discount_percent || 0,
+              weight_volume: primaryVar.weight_volume || '',
+              variants: variants,
+              images: images
+            };
+          });
+        }
+      } catch (err) {
+        console.warn("[Supabase] getProducts fallback:", err);
+      }
+    }
     const qs = new URLSearchParams(params).toString();
     return this._request(`/products${qs ? '?' + qs : ''}`);
   }
 
-  getProduct(id) {
+  async getProduct(id) {
+    await this.initSupabase();
+    if (this.supabase) {
+      try {
+        const { data, error } = await this.supabase
+          .from('products')
+          .select(`
+            *,
+            product_variants (*),
+            product_images (*)
+          `)
+          .eq('id', id)
+          .single();
+        if (!error && data) {
+          const variants = data.product_variants || [];
+          const primaryVar = variants.find(v => v.is_default) || variants[0] || {};
+          const images = data.product_images || [];
+          return {
+            ...data,
+            image_url: (images.find(img => img.is_primary) || images[0] || {}).image_url || data.image_url || '',
+            price: primaryVar.price || 0,
+            mrp: primaryVar.mrp || primaryVar.price || 0,
+            discount_percent: primaryVar.discount_percent || 0,
+            weight_volume: primaryVar.weight_volume || '',
+            variants: variants,
+            images: images
+          };
+        }
+      } catch (err) {
+        console.warn("[Supabase] getProduct fallback:", err);
+      }
+    }
     return this._request(`/products/${id}`);
   }
 

@@ -7,196 +7,130 @@ A complete, production-ready, enterprise-grade e-commerce platform built for **L
 
 ---
 
-## 🎨 1. Brand Identity & Cultural Aesthetics
+## 🚀 1. Render Deployment Setup (Fix for `run.py: No such file or directory`)
 
-Combining modern international supermarket standards with authentic Tamil Nadu cultural heritage:
+If your Render deployment logs show:
+```
+python: can't open file '/opt/render/project/src/run.py': [Errno 2] No such file or directory
+Exited with status 2
+```
 
-- **Deep Forest Green** (`#145A38`): Heritage, farm-freshness, nature
-- **Warm Cream** (`#F4E8CC`): Traditional grains, pulses, hospitality
-- **Antique Gold** (`#B68A42`): Temple kuthuvilakku, brass vessels, festivities
-- **Terracotta** (`#9A422C`): Tamil Nadu earthenware, Pongal pots, earth
-- **Pure White** (`#FFFFFF`): Cleanliness, modern supermarket aesthetics
-
-### Tamil Nadu Cultural Design Touches
-- **Subtle SVG Kolam Patterns**: Tasteful geometric motifs framing borders and banners.
-- **Bilingual Typography**: English alongside authentic Tamil headers (`தமிழ் தலைப்புகள்`).
-- **Banana Leaf Badges & Accents**: Distinctive South Indian organic quality seals.
-- **Dedicated Festival Experiences**: Pongal, Tamil New Year, Deepavali, and Ayudha Pooja.
-
----
-
-## 🌟 2. Key Features
-
-### 🛒 Customer Storefront
-1. **Interactive Homepage**:
-   - Multi-slide hero banner with smooth autoplay and manual controls
-   - Shop by Category (All 26 departmental categories A to Z)
-   - Best Sellers with live weight variant selectors and instant add-to-cart
-   - Daily Kitchen Essentials & Fresh Produce
-   - Traditional Tamil Nadu Collection (Aged Ponni Rice, Chekku Gingelly Oil, Salem Turmeric)
-   - Customer Testimonials from Chennai, Madurai, Coimbatore, and Trichy
-2. **Category-Specific Themes**:
-   - **Grocery**: Warm cream & earthy green with traditional grains imagery
-   - **Oils & Ghee**: Golden oil accents, bottle photography, rich warm backgrounds
-   - **Snacks**: Vibrant orange & warm yellow accents for murukku and chips
-   - **Personal Care**: Soft pastel & clean herbal layouts
-   - **Cleaning**: Fresh aquatic blue & green motifs
-   - **Sports**: Dynamic dark green & energetic sports imagery
-   - **Festival Specials**: Deep maroon, antique gold, and festive kolam motifs
-3. **Comprehensive Product Detail View**:
-   - Multi-angle high-resolution image gallery with thumbnail carousel
-   - Dynamic variant switcher (e.g. 500g, 1kg, 5kg) updating prices, savings %, and stock live
-   - Real-time stock status badge (In Stock / Low Stock warning)
-   - PIN code delivery checker (serviceable Tamil Nadu PIN verification)
-   - Product specifications, ingredients, shelf life, and manufacturing details
-   - Customer ratings breakdown and verified review submission form
-4. **Shopping Cart & Checkout**:
-   - Slide-in cart drawer with quantity counters
-   - Free Delivery progress bar (`Free delivery on orders above ₹499`)
-   - Coupon system (`VANAKKAM10`, `PONGAL15`, `FREESHIP`)
-   - Multi-step checkout with all 38 Tamil Nadu districts
-   - Cash on Delivery (COD) and UPI instant payment options
-   - Unique order ID generator (`LS1001`, `LS1002`, ...)
-   - Stock deduction within a safe atomic transaction
-
-### 📱 3. WhatsApp Business Cloud API Integration
-- Automatic notification dispatched to the store owner's WhatsApp number on every confirmed order.
-- Message format:
-  ```text
-  🌾 *LAKSHMI STORE – NEW ORDER*
-
-  📋 *Order ID:* LS1001
-  👤 *Customer Name:* Suresh Kumar
-  📱 *Mobile:* +91 98401 23456
-  📍 *Delivery Address:* 14/2, Anna Nagar 3rd Street, Madurai, Tamil Nadu - 625020
-
-  🛒 *Products:*
-  • Udhayam Premium Toor Dal (1 kg Pack) - Qty: 2 - ₹370.00
-  • Idhayam Pure Gingelly Oil (1 Litre Bottle) - Qty: 1 - ₹380.00
-  • GRB Pure Cow Ghee (500 ml Jar) - Qty: 1 - ₹395.00
-
-  💵 *Subtotal:* ₹1,145.00
-  🚚 *Delivery Charges:* FREE Delivery
-  💳 *Grand Total:* ₹1,145.00
-  🏷️ *Payment Method:* Cash on Delivery (COD)
-  🕒 *Order Date:* 21 Nov 2026, 09:55 PM
-
-  ✨ *Action:* Please log in to your LAKSHMI STORE Admin Dashboard to process this order.
-  ```
-- Resilient logging: If WhatsApp API credentials are not yet configured in `.env`, the system safely runs in **Simulation / Ready Mode**, records the notification in the `notifications` audit log, and confirms the customer's order without failure.
-
-### 👑 4. Dedicated Admin Portal (`/admin`)
-- **Secure Authentication**: Protected server-side PBKDF2 password hashing; no public admin registration.
-- **KPI Metrics Overview**: Total Sales (₹), Total Orders, New Orders, Pending Orders, Delivered Orders, and Low Stock Alerts.
-- **Order Processing**:
-  - Search orders by customer name, mobile, or order ID
-  - Filter by status: `New` → `Accepted` → `Packed` → `Out for Delivery` → `Delivered` (or `Cancelled`)
-  - **Print Retail Tax Invoice**: Formatted printable invoice with store details, FSSAI license number, itemized breakdown, and GST details.
-- **Product Management**: Add, edit, or deactivate products, variants, image URLs, and prices.
-- **Inventory & Stock Alerts**: Monitor stock levels and execute quick restock actions (+25, +50 units).
-- **Store Settings**: Configure store helpline, WhatsApp recipient number, delivery thresholds, and store address.
+### ✅ Solution in Render Dashboard:
+1. Open your Web Service in [Render.com](https://dashboard.render.com).
+2. Go to **Settings** (left sidebar).
+3. Check your **Root Directory**:
+   - If your GitHub repository has a subfolder named `lakshmi-store`, set **Root Directory** to:
+     ```text
+     lakshmi-store
+     ```
+   - If your GitHub repository contains `run.py`, `backend/`, and `frontend/` directly at the repository root, leave **Root Directory** empty/blank.
+4. Set **Build Command**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+5. Set **Start Command**:
+   ```bash
+   python run.py
+   ```
+6. Click **Save Changes** (or **Update Fields** in the verification popup).
+7. Go to **Manual Deploy** (top right) ➔ click **"Clear build cache & deploy"**.
 
 ---
 
-## 🗄️ 5. Database Schema (All 19 Tables)
+## 🔑 2. Required Environment Variables on Render
 
-The database schema is fully defined in `backend/schema.sql` (SQLite) and `supabase/migrations/001_initial_schema.sql` (PostgreSQL / Supabase with Row Level Security):
+In Render Web Service ➔ **Environment** tab ➔ **Add Environment Variable**, configure:
 
-1. `profiles`
-2. `user_roles`
-3. `sessions`
-4. `categories` (All 26 categories A to Z)
-5. `subcategories`
-6. `products`
-7. `product_images`
-8. `product_variants`
-9. `inventory`
-10. `carts`
-11. `cart_items`
-12. `addresses`
-13. `orders`
-14. `order_items`
-15. `payments`
-16. `coupons`
-17. `reviews`
-18. `festivals`
-19. `festival_products`
-20. `notifications` (Audit log for WhatsApp Cloud API)
-21. `store_settings`
-22. `wishlists`
+| Variable Name | Required | Description / Format | Example Value |
+|---|---|---|---|
+| `PORT` | Yes | HTTP server listen port (Render default is 10000) | `10000` |
+| `HOST` | Yes | Bind interface | `0.0.0.0` |
+| `ADMIN_EMAIL` | Yes | Primary Store Admin Email | `admin@lakshmistore.in` |
+| `ADMIN_PASSWORD` | Yes | Initial Admin Password | `LakshmiAdmin@2026` |
+| `WHATSAPP_TOKEN` | Yes | Meta Permanent System User Access Token | `EAAG...` |
+| `PHONE_NUMBER_ID` | Yes | Meta WhatsApp Cloud API Phone Number ID | `518291048039210` |
+| `ADMIN_WHATSAPP_NUMBER`| Yes | Store Owner WhatsApp number (**format: `91XXXXXXXXXX`**) | `919840155667` |
+| `SUPABASE_URL` | Yes | Supabase Project URL | `https://xyzcompany.supabase.co` |
+| `SUPABASE_ANON_KEY` | Yes | Supabase Public Anonymous Key | `eyJhbGciOi...` |
+| `SUPABASE_SERVICE_ROLE_KEY`| Optional | Supabase Service Role Secret | `eyJhbGciOi...` |
 
 ---
 
-## 🚀 6. Installation & Quick Start
+## 🗄️ 3. Supabase Database & Storage Setup
 
-### Prerequisites
-- Python 3.10+ (Standard library only; zero pip dependencies required!)
+### Step 1: Run SQL Migrations
+1. Open your [Supabase Project Dashboard](https://supabase.com/dashboard).
+2. Go to **SQL Editor** in the left sidebar.
+3. Run `supabase/migrations/001_initial_schema.sql` to create all tables (categories, products, product_variants, product_images, inventory, orders, order_items, notifications).
+4. Run `supabase/migrations/002_rls_and_storage_policies.sql` to configure Row Level Security (RLS) and storage permissions:
+   - Grants public **SELECT** (read-only) on products and catalog.
+   - Restricts **INSERT, UPDATE, DELETE** on products strictly to admins.
+   - Creates the `product-images` storage bucket (public read, admin write/delete, max 2MB, JPG/PNG/WEBP).
 
-### Running the Application
+### Step 2: Storage Bucket Verification
+- In Supabase Dashboard ➔ **Storage** ➔ confirm bucket `product-images` exists and is marked **Public**.
+
+---
+
+## 📱 4. Meta WhatsApp Permanent System User Token Guide
+
+Meta's default temporary access token expires every 24 hours. Follow these steps to generate a **permanent, never-expiring token**:
+
+1. Go to [Meta Business Suite](https://business.facebook.com/settings).
+2. Under **Users** in the left sidebar, click **System Users**.
+3. Click **Add** ➔ Enter name (e.g. `Lakshmi Store Bot`) ➔ Select role: **Admin** ➔ Click **Create System User**.
+4. In **Assigned Assets**, click **Assign Assets**:
+   - Under **Apps**, select your WhatsApp Cloud App ➔ Toggle **Full Control / Manage App** ➔ Save.
+5. Click **Generate New Token**:
+   - Select your WhatsApp App.
+   - Token expiration: Select **Never** (Permanent).
+   - Check the following required permissions:
+     - `whatsapp_business_messaging`
+     - `whatsapp_business_management`
+6. Click **Generate Token**, copy the token (`EAAG...`), and paste it as `WHATSAPP_TOKEN` in your Render Environment settings.
+
+---
+
+## 🛠️ 5. Testing Guide for All 4 Features
+
+### Test 1: Product Update Persisting
+1. Go to Admin Portal: `https://your-app.onrender.com/admin` (or `http://localhost:8000/admin`).
+2. Log in with admin credentials (`admin@lakshmistore.in` / `LakshmiAdmin@2026`).
+3. Click **Products** in sidebar ➔ Click **Edit** (✏️) on any product.
+4. Change product name, price, stock, or category.
+5. Click **Save Product**. Observe loading spinner ("Saving to Supabase...") and green success toast.
+6. **Hard Refresh** the browser (`Ctrl + Shift + R`).
+7. **Verification**: The updated values persist permanently from Supabase!
+
+### Test 2: Product Image Upload From Device
+1. In the Admin **Add / Edit Product** modal, locate the **Product Image** section.
+2. Click **Browse / Choose File** and select an image from your computer (`.jpg`, `.png`, or `.webp`, up to 2MB).
+3. Notice the immediate live preview thumbnail.
+4. Click **Save Product**.
+5. **Verification**: Image uploads directly to Supabase Storage (`product-images` bucket). The public CDN URL is attached to the product. When an existing image is replaced, the previous image file is cleaned up automatically.
+
+### Test 3: WhatsApp Notification on Order & Admin Test Button
+1. In Admin Portal ➔ click **Notifications** in the sidebar.
+2. Click the green button **"📱 Send Test WhatsApp"**.
+3. Enter your phone number (or default `919840155667`).
+4. **Verification**:
+   - With `WHATSAPP_TOKEN` set, Meta Cloud API delivers a test message directly to WhatsApp.
+   - If in development without token, a formatted simulation receipt is logged in the Notifications table with full metadata.
+5. To test order notification: Place a test order from the storefront; the backend immediately dispatches an order confirmation receipt to the admin WhatsApp number.
+
+### Test 4: Admin Password Change & Route Protection
+1. In Admin Portal ➔ click **Security** in the sidebar.
+2. Enter Current Password, New Password (minimum 8 characters), and Confirm New Password.
+3. Click **Update Password**.
+4. Log out and log back in with the new password.
+5. **Forgot Password Flow**: On the admin login screen, click **"Forgot Password?"** or **"🔑 Change Password (Direct Reset)"** to reset credentials.
+6. **Route Protection**: If an unauthenticated user or normal customer navigates to `/admin`, they are redirected and blocked from viewing the dashboard.
+
+---
+
+## 🧪 6. Running Local Automated Tests
+
 ```bash
-# 1. Navigate to the project directory
-cd "C:\Users\LAKSHMI\.gemini\antigravity\scratch\lakshmi-store"
-
-# 2. Run the application
-python run.py
+python -m unittest tests.test_store -v
 ```
-
-Open your browser:
-- **Customer Storefront**: `http://localhost:8000/`
-- **Admin Dashboard**: `http://localhost:8000/admin`
-
-### Default Admin Credentials
-- **Email**: `admin@lakshmistore.in`
-- **Password**: `LakshmiAdmin@2026`
-
----
-
-## 🧪 7. Automated Test Suite
-
-A comprehensive test suite is included in `tests/test_store.py`:
-```bash
-python -m unittest tests.test_store
-```
-Tests cover:
-- All 26 categories A to Z verification
-- Product variants and inventory relationships
-- Customer registration and session issuance
-- Admin role isolation and security checks
-- WhatsApp Business Cloud API notification formatting and resilient logging
-- Atomic stock decrement upon order confirmation
-
----
-
-## 📦 8. Project Structure
-
-```
-lakshmi-store/
-├── backend/
-│   ├── config.py              # Environment configuration loader
-│   ├── database.py            # SQLite ACID connection & query helpers
-│   ├── schema.sql             # Full 19+ table relational schema
-│   ├── auth.py                # Cryptographic PBKDF2 hashing & session tokens
-│   ├── seed_data.py           # Authentic Tamil Nadu catalog across 26 categories
-│   ├── whatsapp.py            # WhatsApp Business Cloud API integration
-│   └── server.py              # Multi-threaded HTTP server & REST API
-├── frontend/
-│   ├── index.html             # Customer Storefront
-│   ├── admin.html             # Admin Control Portal
-│   ├── css/
-│   │   ├── main.css           # Global master design system
-│   │   ├── kolam.css          # Tamil Nadu cultural motifs & SVG kolam
-│   │   └── category-themes.css# Unique visual themes per category
-│   └── js/
-│       ├── api.js             # Client API service
-│       ├── components.js      # DOM renderers (Cards, Modals, Toasts)
-│       ├── app.js             # Customer SPA controller & routing
-│       └── admin.js           # Full Admin Dashboard controller
-├── supabase/
-│   └── migrations/
-│       └── 001_initial_schema.sql  # Supabase PostgreSQL schema with RLS
-├── tests/
-│   └── test_store.py          # Automated backend test suite
-├── .env.example               # Environment variables template
-├── README.md                  # Comprehensive documentation
-└── run.py                     # One-click application launcher
-```
+All 12 test suites verify catalog integrity, authentication barriers, order transactions, stock deductions, and WhatsApp formatting.

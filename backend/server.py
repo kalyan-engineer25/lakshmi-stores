@@ -2,6 +2,7 @@ import http.server
 import socketserver
 import json
 import urllib.parse
+import urllib.request
 import os
 import uuid
 from pathlib import Path
@@ -10,7 +11,8 @@ from datetime import datetime
 from backend.config import (
     PORT, HOST, STORE_NAME, STORE_PHONE, STORE_EMAIL,
     STORE_ADDRESS, STORE_OWNER_WHATSAPP, FREE_DELIVERY_THRESHOLD,
-    DEFAULT_DELIVERY_FEE, BASE_DIR, ADMIN_EMAIL, ADMIN_PASSWORD
+    DEFAULT_DELIVERY_FEE, BASE_DIR, ADMIN_EMAIL, ADMIN_PASSWORD,
+    SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
 )
 from backend.database import init_db, query_all, query_one, execute, transaction
 from backend.seed_data import seed_database
@@ -21,6 +23,128 @@ from backend.auth import (
     reset_admin_password_public
 )
 from backend.whatsapp import send_whatsapp_order_notification, send_test_whatsapp
+
+def sync_order_to_supabase(order_data, item_details):
+    """Persist order to Supabase cloud PostgreSQL so orders survive Render server restarts."""
+    if not SUPABASE_URL:
+        return
+    key = SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY
+    if not key:
+        return
+    try:
+        order_payload = {
+            "id": order_data["id"],
+            "order_number": order_data["order_number"],
+            "customer_name": order_data["customer_name"],
+            "customer_mobile": order_data["customer_mobile"],
+            "customer_email": order_data.get("customer_email") or "",
+            "delivery_address": order_data["delivery_address"],
+            "pin_code": str(order_data["pin_code"]),
+            "delivery_instructions": order_data.get("delivery_instructions") or "",
+            "status": order_data.get("status", "New"),
+            "subtotal": float(order_data["subtotal"]),
+            "discount": float(order_data.get("discount", 0)),
+            "coupon_code": order_data.get("coupon_code") or "",
+            "delivery_charge": float(order_data.get("delivery_charge", 0)),
+            "grand_total": float(order_data["grand_total"]),
+            "payment_method": order_data.get("payment_method", "COD"),
+            "payment_status": order_data.get("payment_status", "Pending"),
+            "upi_ref": order_data.get("upi_ref") or ""
+        }
+        if order_data.get("user_id"):
+            order_payload["user_id"] = order_data["user_id"]
+
+        url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/orders"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(order_payload).encode('utf-8'),
+            headers={
+                "apikey": key,
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+                "Prefer": "resolution=merge-duplicates"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=8):
+            pass
+
+        items_payload = []
+        for it in item_details:
+            items_payload.append({
+                "order_id": order_data["id"],
+                "product_name": it["product_name"],
+                "variant_name": it["variant_name"],
+                "price": float(it["price"]),
+                "quantity": int(it["quantity"]),
+                "total": float(it["total"])
+            })
+        if items_payload:
+            items_url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/order_items"
+            req_items = urllib.request.Request(
+                items_url,
+                data=json.dumps(items_payload).encode('utf-8'),
+                headers={
+                    "apikey": key,
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+                method="POST"
+            )
+            with urllib.request.urlopen(req_items, timeout=8):
+                pass
+        print(f"⚡ [Supabase Cloud] Order {order_data['order_number']} synced to PostgreSQL successfully!")
+    except Exception as e:
+        print(f"⚠️ [Supabase Sync Notice] {e}")
+
+def restore_orders_from_supabase():
+    """Fetch cloud orders into local cache if container restarted on Render."""
+    if not SUPABASE_URL:
+        return
+    key = SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY
+    if not key:
+        return
+    try:
+        url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/orders?select=*,order_items(*)&order=created_at.desc"
+        req = urllib.request.Request(
+            url,
+            headers={
+                "apikey": key,
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json"
+            },
+            method="GET"
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            if data and isinstance(data, list):
+                for o in data:
+                    existing = query_one("SELECT id FROM orders WHERE id = ? OR order_number = ?", (o.get('id'), o.get('order_number')))
+                    if not existing:
+                        execute(
+                            """INSERT OR IGNORE INTO orders (id, order_number, user_id, customer_name, customer_mobile, customer_email,
+                                                             delivery_address, pin_code, delivery_instructions, status, subtotal,
+                                                             discount, coupon_code, delivery_charge, grand_total, payment_method,
+                                                             payment_status, upi_ref, created_at)
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                            (o.get('id'), o.get('order_number'), o.get('user_id'), o.get('customer_name'), o.get('customer_mobile'),
+                             o.get('customer_email', ''), o.get('delivery_address', ''), str(o.get('pin_code', '')),
+                             o.get('delivery_instructions', ''), o.get('status', 'New'), float(o.get('subtotal', 0)),
+                             float(o.get('discount', 0)), o.get('coupon_code', ''), float(o.get('delivery_charge', 0)),
+                             float(o.get('grand_total', 0)), o.get('payment_method', 'COD'), o.get('payment_status', 'Pending'),
+                             o.get('upi_ref', ''), o.get('created_at', datetime.now().isoformat()))
+                        )
+                        for it in o.get('order_items', []):
+                            execute(
+                                """INSERT OR IGNORE INTO order_items (id, order_id, product_name, variant_name, price, quantity, total)
+                                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                                (it.get('id', str(uuid.uuid4())), o.get('id'), it.get('product_name', ''), it.get('variant_name', ''),
+                                 float(it.get('price', 0)), int(it.get('quantity', 1)), float(it.get('total', 0)))
+                            )
+                print(f"⚡ [Supabase Cloud] Restored {len(data)} orders from cloud database.")
+    except Exception as e:
+        print(f"⚠️ [Supabase Restore Notice] {e}")
 
 FRONTEND_DIR = BASE_DIR / 'frontend'
 
@@ -411,6 +535,9 @@ class LakshmiStoreHandler(http.server.SimpleHTTPRequestHandler):
                     params.append(status_filter)
                 sql += " ORDER BY created_at DESC"
                 orders = query_all(sql, params)
+                if not orders and not status_filter:
+                    restore_orders_from_supabase()
+                    orders = query_all(sql, params)
                 for o in orders:
                     o['items'] = query_all("SELECT * FROM order_items WHERE order_id = ?", (o['id'],))
                 return self._send_json(orders)
@@ -718,6 +845,9 @@ class LakshmiStoreHandler(http.server.SimpleHTTPRequestHandler):
                 # Retrieve saved order
                 saved_order = query_one("SELECT * FROM orders WHERE id = ?", (order_id,))
 
+                # Sync order to Supabase cloud PostgreSQL so orders persist across Render container restarts
+                sync_order_to_supabase(saved_order, item_details)
+
                 # Trigger WhatsApp Business Cloud API notification to store owner
                 whatsapp_res = send_whatsapp_order_notification(saved_order, item_details)
 
@@ -982,6 +1112,7 @@ def run_server(port=PORT, host=HOST):
     init_db()
     seed_database()
     expand_catalog()
+    restore_orders_from_supabase()
     
     server_address = (host, port)
     httpd = ThreadedHTTPServer(server_address, LakshmiStoreHandler)

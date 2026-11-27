@@ -170,8 +170,8 @@
       </form>
 
       <div style="margin-top:16px; text-align:center;">
-        <button type="button" onclick="window.admin.openResetPasswordModal()" style="background:none; border:none; color:#145A38; font-size:0.82rem; font-weight:700; cursor:pointer; text-decoration:underline;">
-          🔑 Change Password (Direct Reset)
+        <button type="button" onclick="window.admin.openResetPasswordModal()" style="width:100%; background:#FFFBEB; border:1px solid #B68A42; color:#145A38; font-size:0.88rem; font-weight:700; cursor:pointer; padding:10px; border-radius:6px; display:flex; align-items:center; justify-content:center; gap:8px;">
+          🔑 Change Admin Password (Direct Reset)
         </button>
       </div>
 
@@ -264,7 +264,7 @@
           <span>💬</span> WhatsApp Cloud Logs
         </li>
         <li class="admin-nav-item" data-section="security" onclick="window.admin.switchSection('security')">
-          <span>🔐</span> Admin ID & Password
+          <span>🔑</span> Change Password & ID
         </li>
         <li class="admin-nav-item" data-section="settings" onclick="window.admin.switchSection('settings')">
           <span>⚙️</span> Store Settings
@@ -288,7 +288,10 @@
           <h2 id="admin-section-heading" style="font-size:1.4rem; font-weight:800; color:#145A38;">Store Overview & Key Metrics</h2>
           <div style="font-size:0.8rem; color:#6B7280;">Real-time management for Lakshmi Store, Tamil Nadu</div>
         </div>
-        <div style="display:flex; align-items:center; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button onclick="window.admin.switchSection('security')" style="background:#B68A42; color:#FFFFFF; border:none; padding:8px 16px; border-radius:6px; font-weight:700; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:6px;">
+            🔑 Change Password
+          </button>
           <span style="background:#E8F5E9; color:#2E7D32; padding:4px 12px; border-radius:9999px; font-weight:700; font-size:0.8rem;">
             ● WhatsApp API Connected
           </span>

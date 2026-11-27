@@ -636,11 +636,14 @@ class LakshmiAdmin {
             <input type="file" id="pe-file-input" accept="image/*" style="display:none;" onchange="window.admin.handleImageUpload(event)">
             
             <div id="pe-drop-zone" onclick="document.getElementById('pe-file-input').click()"
-                 style="border:2px dashed #B68A42; border-radius:12px; padding:20px; text-align:center; background:#FAFAF5; cursor:pointer; transition:all 0.2s;">
-              <div id="pe-upload-status" style="display:flex; flex-direction:column; align-items:center; gap:6px;">
-                <div style="font-size:2.2rem;">📸</div>
-                <div style="font-weight:700; font-size:1rem; color:#145A38;">Click or Tap to Upload Product Photo</div>
-                <div style="font-size:0.8rem; color:#6B7280;">Choose photo directly from your device (JPG, PNG, WEBP)</div>
+                 style="border:2px dashed #B68A42; border-radius:12px; padding:24px; text-align:center; background:#FAFAF5; cursor:pointer; transition:all 0.2s;">
+              <div id="pe-upload-status" style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                <div style="font-size:2.4rem;">📸</div>
+                <div style="font-weight:700; font-size:1.05rem; color:#145A38;">Select Product Photo from Device</div>
+                <div style="font-size:0.82rem; color:#6B7280;">Choose photo directly from phone gallery or computer (JPG, PNG, WEBP, Max 2MB)</div>
+                <button type="button" class="btn-primary" style="margin-top:6px; background:#145A38; border:1px solid #B68A42; color:#FFFFFF; font-weight:700; padding:8px 20px; border-radius:6px; font-size:0.9rem; cursor:pointer;" onclick="event.stopPropagation(); document.getElementById('pe-file-input').click();">
+                  📁 Choose Photo from Device
+                </button>
               </div>
               <div id="pe-preview-container" style="${(p && (p.primary_image || (p.images && p.images[0]))) ? 'display:block;' : 'display:none;'} margin-top:14px;">
                 <img id="pe-preview-img" src="${(p && (p.primary_image || (p.images && p.images[0] && p.images[0].image_url))) || ''}" 
@@ -650,13 +653,6 @@ class LakshmiAdmin {
             </div>
             
             <input type="hidden" id="pe-img" value="${(p && (p.primary_image || (p.images && p.images[0] && p.images[0].image_url))) || ''}">
-            
-            <details style="margin-top:8px; font-size:0.8rem; color:#6B7280;">
-              <summary style="cursor:pointer; font-weight:600; color:#4B5563;">Optionally paste Image URL instead</summary>
-              <input type="url" id="pe-img-url-fallback" style="margin-top:8px;" placeholder="https://..." 
-                     value="${(p && (p.primary_image || (p.images && p.images[0] && p.images[0].image_url))) || ''}" 
-                     oninput="document.getElementById('pe-img').value=this.value; document.getElementById('pe-preview-img').src=this.value; document.getElementById('pe-preview-container').style.display='block';">
-            </details>
           </div>
 
           <div class="form-group">
@@ -827,10 +823,18 @@ class LakshmiAdmin {
       const notifs = await window.api.adminNotifications();
       pane.innerHTML = `
         <div class="admin-table-card">
-          <h3 style="font-weight:800; color:var(--primary); margin-bottom:14px;">WhatsApp & System Notification Audit Log</h3>
-          <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:20px;">
-            Every customer order automatically triggers a WhatsApp notification payload to the configured store owner phone number.
-          </p>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px; border-bottom:1px solid #E5E7EB; padding-bottom:14px;">
+            <div>
+              <h3 style="font-weight:800; color:var(--primary); margin:0 0 4px 0;">WhatsApp Cloud API & System Alerts Log</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">
+                Real-time official WhatsApp business order notifications dispatched to the store administrator.
+              </p>
+            </div>
+            <button id="send-test-whatsapp-btn" class="btn-primary" onclick="window.admin.sendTestWhatsApp()" 
+                    style="background:#25D366; color:#0B2C1B; font-weight:800; font-size:0.9rem; padding:10px 18px; border-radius:8px; display:inline-flex; align-items:center; gap:8px;">
+              <span>📱</span> Send Test WhatsApp
+            </button>
+          </div>
 
           <table class="admin-data-table">
             <thead>
@@ -851,7 +855,7 @@ class LakshmiAdmin {
                   <td><strong>${n.recipient}</strong></td>
                   <td>${n.title}</td>
                   <td style="max-width:320px; font-family:monospace; font-size:0.75rem; white-space:pre-wrap; background:#F9FAFB; padding:8px; border-radius:4px;">${n.message}</td>
-                  <td><span class="status-pill status-delivered">${n.status}</span></td>
+                  <td><span class="status-pill status-${n.status.toLowerCase()}">${n.status}</span></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -860,6 +864,32 @@ class LakshmiAdmin {
       `;
     } catch (e) {
       console.error(e);
+    }
+  }
+
+  async sendTestWhatsApp() {
+    const btn = document.getElementById('send-test-whatsapp-btn');
+    const originalText = btn ? btn.innerHTML : 'Send Test WhatsApp';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span> Sending Test WhatsApp...';
+    }
+
+    try {
+      const res = await window.api.adminTestWhatsApp();
+      if (res.success) {
+        window.components.showToast(`✅ Test WhatsApp message dispatched to ${res.recipient}!`, "success");
+      } else {
+        window.components.showToast(`⚠️ WhatsApp Notice: ${res.message || res.error || 'Check environment credentials'}`, "error");
+      }
+      this.loadNotifications();
+    } catch (err) {
+      window.components.showToast(`WhatsApp test failed: ${err.message}`, "error");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
     }
   }
 
@@ -945,8 +975,9 @@ class LakshmiAdmin {
     }
 
     if (newPassword) {
-      if (newPassword.length < 6) {
-        window.components.showToast("New password must be at least 6 characters long", "error");
+      // Validate minimum 8 characters per security requirements
+      if (newPassword.length < 8) {
+        window.components.showToast("New password must be at least 8 characters long.", "error");
         return;
       }
       if (newPassword !== confirmPassword) {
@@ -956,19 +987,87 @@ class LakshmiAdmin {
     }
 
     try {
-      const res = await window.api.adminChangeCredentials(currentPassword, newEmail, newPassword || null, newName || null);
-      if (this.adminUser) {
-        this.adminUser.email = res.email || newEmail;
-        this.adminUser.full_name = res.full_name || newName;
+      if (newPassword) {
+        await window.api.adminChangePasswordSupabase(currentPassword, newPassword);
       }
-      window.components.showToast("Admin credentials updated successfully!", "success");
+      if (newEmail || newName) {
+        const res = await window.api.adminChangeCredentials(currentPassword, newEmail, null, newName || null);
+        if (this.adminUser) {
+          this.adminUser.email = res.email || newEmail;
+          this.adminUser.full_name = res.full_name || newName;
+        }
+      }
+      window.components.showToast("Admin credentials and password updated in Supabase Auth & Database!", "success");
       document.getElementById('sec-current-password').value = '';
       document.getElementById('sec-new-password').value = '';
       document.getElementById('sec-confirm-password').value = '';
-      // Refresh current email display
       this.loadSecurity();
     } catch (err) {
       window.components.showToast(err.message || "Failed to update admin credentials", "error");
+    }
+  }
+
+  // --- Login Screen Password Modal Handlers ---
+  openForgotPasswordModal() {
+    const m = document.getElementById('forgot-password-modal');
+    if (m) m.classList.add('active');
+  }
+
+  closeForgotPasswordModal() {
+    const m = document.getElementById('forgot-password-modal');
+    if (m) m.classList.remove('active');
+  }
+
+  async handleForgotPasswordSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById('forgot-email-input').value.trim();
+    try {
+      const res = await window.api.adminForgotPasswordSupabase(email);
+      window.components.showToast(res.message || "Password recovery email dispatched via Supabase Auth!", "success");
+      this.closeForgotPasswordModal();
+    } catch (err) {
+      window.components.showToast(err.message || "Could not dispatch reset email", "error");
+    }
+  }
+
+  openResetPasswordModal() {
+    const m = document.getElementById('direct-reset-password-modal');
+    if (m) m.classList.add('active');
+  }
+
+  closeResetPasswordModal() {
+    const m = document.getElementById('direct-reset-password-modal');
+    if (m) m.classList.remove('active');
+  }
+
+  async handleDirectResetSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById('direct-reset-email').value.trim();
+    const currentPass = document.getElementById('direct-reset-current-pass').value;
+    const newPass = document.getElementById('direct-reset-new-pass').value;
+    const confirmPass = document.getElementById('direct-reset-confirm-pass').value;
+
+    if (!currentPass) {
+      window.components.showToast("Current password is required", "error");
+      return;
+    }
+    if (newPass.length < 8) {
+      window.components.showToast("New password must be at least 8 characters long.", "error");
+      return;
+    }
+    if (newPass !== confirmPass) {
+      window.components.showToast("Passwords do not match!", "error");
+      return;
+    }
+
+    try {
+      const res = await window.api.adminResetPassword(email, currentPass, newPass);
+      window.components.showToast(res.message || "Password updated successfully!", "success");
+      const loginPassEl = document.getElementById('admin-login-pass');
+      if (loginPassEl) loginPassEl.value = newPass;
+      this.closeResetPasswordModal();
+    } catch (err) {
+      window.components.showToast(err.message || "Password reset failed", "error");
     }
   }
 
