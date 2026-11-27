@@ -191,6 +191,44 @@ class LakshmiAPI {
 
   // Customer Authentication
   async register(full_name, email, password, mobile_number) {
+    await this.initSupabase();
+    if (this.supabase?.auth) {
+      try {
+        const { data, error } = await this.supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name, mobile_number, phone: mobile_number }
+          }
+        });
+        if (!error && data?.user) {
+          const token = data.session?.access_token || `sb-${data.user.id}`;
+          this.setToken(token);
+          try {
+            await this.supabase.from('profiles').upsert({
+              id: data.user.id,
+              email,
+              full_name,
+              phone_number: mobile_number,
+              role: 'customer'
+            });
+          } catch (_) {}
+          return {
+            success: true,
+            user: {
+              id: data.user.id,
+              email,
+              full_name,
+              mobile_number,
+              role: 'customer'
+            },
+            session: { token }
+          };
+        }
+      } catch (err) {
+        console.warn("[Supabase Auth Signup notice]:", err);
+      }
+    }
     const res = await this._request('/auth/register', {
       method: 'POST',
       body: JSON.stringify({ full_name, email, password, mobile_number })
@@ -202,6 +240,32 @@ class LakshmiAPI {
   }
 
   async login(email, password) {
+    await this.initSupabase();
+    if (this.supabase?.auth) {
+      try {
+        const { data, error } = await this.supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+        if (!error && data?.session) {
+          const token = data.session.access_token;
+          this.setToken(token);
+          return {
+            success: true,
+            user: {
+              id: data.user.id,
+              email: data.user.email,
+              full_name: data.user.user_metadata?.full_name || 'Customer',
+              mobile_number: data.user.user_metadata?.mobile_number || '',
+              role: 'customer'
+            },
+            session: { token }
+          };
+        }
+      } catch (err) {
+        console.warn("[Supabase Auth Signin notice]:", err);
+      }
+    }
     const res = await this._request('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password })

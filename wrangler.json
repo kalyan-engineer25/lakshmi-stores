@@ -1,0 +1,9 @@
+{
+  "name": "lakshmi-stores",
+  "main": "worker.js",
+  "compatibility_date": "2024-11-01",
+  "assets": {
+    "directory": "./frontend",
+    "binding": "ASSETS"
+  }
+}
